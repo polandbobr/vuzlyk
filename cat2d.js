@@ -35,7 +35,7 @@
   const shield = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = YD; g.translate(0, 5); g.fill(path(SHIELD)); g.translate(0, -5); g.fillStyle = Y; g.fill(path(SHIELD)); g.strokeStyle = '#5a3c00'; g.lineWidth = 4.5; g.lineCap = 'round'; g.stroke(path('M0-6L-10 10M0-6L10 10')); el(g, 0, -7, 6, 6, '#5a3c00'); el(g, -11, 11, 5, 5, '#5a3c00'); el(g, 11, 11, 5, 5, '#5a3c00'); g.restore(); };
 
   const make = (cv, o = {}) => {
-    const g = cv.getContext('2d'), bust = !!o.bust, s = { mood: 'idle', base: 'idle', mt: 0, wear: o.wear || 'none', uni: (o.color || [])[0] || '#2f5fd0', acc: (o.color || [])[1] || '#4aa3ff', bl: 1.5, blink: 0, sac: 1, gx: 0, gy: 0, paused: false, ph: Math.random() * 6 };
+    const g = cv.getContext('2d'), bust = !!o.bust, s = { mood: 'idle', base: 'idle', mt: 0, wear: o.wear || 'none', uni: (o.color || [])[0] || '#2f5fd0', acc: (o.color || [])[1] || '#4aa3ff', bl: 1.5, blink: 0, sac: 1, talk: 0, gx: 0, gy: 0, paused: false, ph: Math.random() * 6 };
     const v = {}, sp = (k, to, dt, kk = 190, c = 17) => { const q = v[k] ||= { x: to, v: 0 }; if (window.__still || dt > .2) { q.x = to; q.v = 0; return q.x; } for (let i = 0, h = dt / 2; i < 2; i++) { q.v += ((to - q.x) * kk - q.v * c) * h; q.x += q.v * h; } return q.x; };
     const arm = (k, x, y, c) => { // рукав і лапа
       const sx = k * 70, sy = 92, up = y < 70, mx = (sx + x) / 2 + k * (up ? 26 : 16), my = (sy + y) / 2 + (up ? 26 : 0); g.lineCap = 'round'; g.lineWidth = 44; g.strokeStyle = c; const ex = sx + (x - sx) * .80, ey = sy + (y - sy) * .80; g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
@@ -70,7 +70,7 @@
       el(g, -88, 30, 20, 13, '#ff7a6b55'); el(g, 88, 30, 20, 13, '#ff7a6b55'); g.restore();
       // мордочка
       el(g, -27, 42, 40, 30, W); el(g, 27, 42, 40, 30, W); el(g, 0, 58, 40, 27, W);
-      const op = Math.max(0, S.m), mo = Math.max(0, S.o); if (op > .2) { const a = 34 - mo * 14, dp = 46 * op, p = new Path2D(); p.moveTo(-a, 45); p.quadraticCurveTo(0, 45 - mo * 16 + 8, a, 45); p.bezierCurveTo(a + 3, 45 + dp * .7, a * .6, 48 + dp, 0, 48 + dp); p.bezierCurveTo(-a * .6, 48 + dp, -a - 3, 45 + dp * .7, -a, 45); g.fillStyle = '#7a1f33'; g.fill(p); g.save(); g.clip(p); el(g, 0, 54 + dp, a * .78, dp * .46, '#ff7088'); g.restore(); }
+      const tk2 = s.talk > 0 ? (s.talk -= dt, .25 + .45 * Math.abs(Math.sin(t * 13) * Math.sin(t * 7.3 + 1))) : 0, op = Math.max(0, S.m, tk2), mo = Math.max(0, S.o); if (op > .2) { const a = 34 - mo * 14, dp = 46 * op, p = new Path2D(); p.moveTo(-a, 45); p.quadraticCurveTo(0, 45 - mo * 16 + 8, a, 45); p.bezierCurveTo(a + 3, 45 + dp * .7, a * .6, 48 + dp, 0, 48 + dp); p.bezierCurveTo(-a * .6, 48 + dp, -a - 3, 45 + dp * .7, -a, 45); g.fillStyle = '#7a1f33'; g.fill(p); g.save(); g.clip(p); el(g, 0, 54 + dp, a * .78, dp * .46, '#ff7088'); g.restore(); }
       g.strokeStyle = INK; g.lineWidth = 5.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 28); g.lineTo(0, 38); if (S.sad > .5) { g.moveTo(-20, 60); g.quadraticCurveTo(0, 42, 20, 60); } else { const q = op > .2 ? 34 - mo * 14 : 27; g.moveTo(-q, 43); g.quadraticCurveTo(-q * .5, 55, 0, 39); g.quadraticCurveTo(q * .5, 55, q, 43); } g.stroke();
       g.fillStyle = '#ff6f8b'; g.fill(path('M-15 13C-15 8-10 7 0 7C10 7 15 8 15 13C15 21 6 29 0 29C-6 29-15 21-15 13Z')); el(g, -5, 13, 5, 2.6, '#ffc2cd');
       g.strokeStyle = '#ffffffd9'; g.lineWidth = 4.5; [-1, 1].forEach(k => { g.beginPath(); g.moveTo(k * 86, 42); g.lineTo(k * 136, 34); g.moveTo(k * 84, 55); g.lineTo(k * 130, 62); g.stroke(); });
@@ -84,7 +84,7 @@
       if (!back) arm(-1, S.ax, S.ay, c); if (!back2) arm(1, S.bx, S.by, c); g.restore();
       if (slp) { g.fillStyle = '#dcebff'; for (let i = 0; i < 3; i++) { const p = (T * .32 + i / 3) % 1; g.globalAlpha = Math.sin(p * Math.PI); g.font = `900 ${18 + p * 26}px Nunito,sans-serif`; g.fillText('z', 108 + p * 34 + Math.sin(p * 6) * 6, -70 - p * 74); } g.globalAlpha = 1; }
     };
-    const api = { cv, draw, get state() { return s.mood; }, set paused(p) { s.paused = p; }, get paused() { return s.paused; }, mood(m) { s.mood = m === 'idle' ? s.base : m; s.mt = 0; }, base(b) { s.base = b; s.mood = b; }, dress(w, c) { s.wear = w; if (c) { s.uni = c[0]; s.acc = c[1]; } if (window.__still) draw(1, 1); } };
+    const api = { cv, draw, get state() { return s.mood; }, set paused(p) { s.paused = p; }, get paused() { return s.paused; }, mood(m) { s.mood = m === 'idle' ? s.base : m; s.mt = 0; }, base(b) { s.base = b; s.mood = b; }, talk(x) { s.talk = x; }, dress(w, c) { s.wear = w; if (c) { s.uni = c[0]; s.acc = c[1]; } if (window.__still) draw(1, 1); } };
     all.add(api); draw(1, .016); return api;
   };
   const loop = now => { requestAnimationFrame(loop); if (window.__still) return; const dt = Math.min(.05, (now - last) / 1000); last = now; all.forEach(c => { if (!c.cv.isConnected) return all.delete(c); if (c.paused || !c.cv.clientWidth) return; const r = c.cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; c.draw(now / 1000, dt); }); };
