@@ -32,10 +32,11 @@
   };
   const el = (g, x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(.01, a), Math.max(.01, b), r, 0, 7); g.fill(); };
   const rr = (g, x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  // Кібер-значок: щит із мікросхемою, ядро якої світиться
-  const chip = (g, x, y, s, c, core) => { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = c; g.lineWidth = 3.6; g.lineCap = 'round'; g.beginPath(); [-5, 5].forEach(p => { g.moveTo(p, -17); g.lineTo(p, 17); g.moveTo(-17, p); g.lineTo(17, p); }); g.stroke(); rr(g, -12, -12, 24, 24, 5.5, c); rr(g, -6.5, -6.5, 13, 13, 3, core); const k = window.__still ? .8 : .5 + .5 * Math.sin(performance.now() / 420); g.globalAlpha = .35 + .65 * k; el(g, 0, 0, 3.6, 3.6, '#ffffff'); g.restore(); };
-  const shield = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = YD; g.translate(0, 5); g.fill(path(SHIELD)); g.translate(0, -5); g.fillStyle = Y; g.fill(path(SHIELD)); g.translate(0, 2); g.scale(.82, .82); g.fillStyle = '#0d2350'; g.fill(path(SHIELD)); g.restore(); chip(g, x, y + 2.5 * s, s * .84, '#4fe3ff', '#0d2350'); };
-  const patch = (g, x, y) => { rr(g, x - 56, y - 18, 112, 36, 10, '#4fe3ff'); rr(g, x - 53, y - 15, 106, 30, 7.5, '#0d2350'); chip(g, x - 36, y, .66, '#4fe3ff', '#0d2350'); g.fillStyle = '#ffffff'; g.font = '900 22px Nunito,"Segoe UI",system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('\u041a\u0406\u0411\u0415\u0420', x - 20, y + 7.8, 67); };
+  // Кібер-значок: золотий щит із мікросхемою в кольорах форми
+  const NV = '#1c3272', chip = (g, x, y, s, c, core) => { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = c; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); [-5, 5].forEach(p => { g.moveTo(p, -15); g.lineTo(p, 15); g.moveTo(-15, p); g.lineTo(15, p); }); g.stroke(); rr(g, -11, -11, 22, 22, 6, c); rr(g, -5, -5, 10, 10, 3, core); g.restore(); };
+  const shield = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = YD; g.translate(0, 5); g.fill(path(SHIELD)); g.translate(0, -5); g.fillStyle = Y; g.fill(path(SHIELD)); g.fillStyle = '#ffe680'; g.fill(path('M0-24C-10-16-20-13-28-13C-28.500-6-27.500-1-25.500 4C-22-2-12-10 0-13Z')); g.restore(); chip(g, x, y + 3 * s, s * .92, NV, Y); };
+  // Напис на бронежилеті: літери лежать по вигину грудей, з нижньою гранню, як у лап і щита
+  const chest = (g, y) => { const T = 'CYBER'; g.font = '900 30px Nunito,"Segoe UI",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const w = [...T].map(q => g.measureText(q).width + 1.5), all = w.reduce((a, b) => a + b, 0), k = Math.min(1, 98 / all), R = 260; [[2.6, YD], [0, Y]].forEach(([d, f]) => { let p = -all * k / 2; g.fillStyle = f; w.forEach((q, i) => { const m = p + q * k / 2; p += q * k; g.save(); g.translate(m, y + d - m * m / (2 * R)); g.rotate(-m / R); g.scale(k, k); g.fillText(T[i], 0, 0); g.restore(); }); }); };
 
   const make = (cv, o = {}) => {
     const g = cv.getContext('2d'), bust = !!o.bust, s = { mood: 'idle', base: 'idle', mt: 0, wear: o.wear || 'none', uni: (o.color || [])[0] || '#2f5fd0', acc: (o.color || [])[1] || '#4aa3ff', bl: 1.5, blink: 0, sac: 1, talk: 0, gx: 0, gy: 0, paused: false, ph: Math.random() * 6 };
@@ -62,7 +63,7 @@
       // ноги
       [-1, 1].forEach(k => { const lf = hop * .22 * (k > 0 ? 1 : .55); g.strokeStyle = cd; g.lineWidth = 46; g.beginPath(); g.moveTo(k * 38, 200); g.lineTo(k * 39, 224 + lf); g.stroke(); el(g, k * 43, 240 + lf, 33, 17, WS); el(g, k * 43, 237 + lf, 33, 16, W); });
       // тулуб
-      g.fillStyle = c; g.fill(path(BODY)); g.save(); g.clip(path(BODY)); g.fillStyle = cd; g.fill(path('M-110 160C-60 196 60 196 110 160L110 220L-110 220Z')); const vs = mix(c, '#0b1230', .52); rr(g, -60, 60, 120, 122, 24, vs); rr(g, -60, 60, 120, 60, 24, mix(vs, '#ffffff', .07)); rr(g, -110, 180, 220, 17, 0, mix(c, '#0b1230', .74)); rr(g, -15, 176, 30, 25, 7, Y); g.restore(); if (!bust) patch(g, 0, 146);
+      g.fillStyle = c; g.fill(path(BODY)); g.save(); g.clip(path(BODY)); g.fillStyle = cd; g.fill(path('M-110 160C-60 196 60 196 110 160L110 220L-110 220Z')); const vs = mix(c, '#0b1230', .52); rr(g, -60, 60, 120, 122, 24, vs); rr(g, -60, 60, 120, 60, 24, mix(vs, '#ffffff', .07)); rr(g, -110, 180, 220, 17, 0, mix(c, '#0b1230', .74)); rr(g, -15, 176, 30, 25, 7, Y); g.restore(); if (!bust) chest(g, 160);
       const back = S.ay > 66, back2 = S.by > 66; if (back) arm(-1, S.ax, S.ay, c); if (back2) arm(1, S.bx, S.by, c);
       // голова
       g.save(); const hb = (slp ? br * 4 + 8 : br * 2.2) + S.sad * 10; g.translate(0, 74 + hb); g.rotate(S.tilt + Math.sin(T * .8) * .018 + (hap ? Math.sin(s.mt * 10) * .05 * Math.max(0, 1 - s.mt / 2) : 0)); g.translate(0, -74);
