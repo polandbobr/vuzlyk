@@ -344,7 +344,21 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Запуск ---------- */
-const boot = d => { mount(); go(d?.tab || location.hash.slice(1) || 'office'); if (d?.S) start({ q: [] }, d.S); };
+// Заставка: котик вистрибує, складається назва, далі він перелітає на своє місце на головній
+const intro = d => {
+  const el = $('#spl'); if (!el) return; let skip = d; try { skip = skip || sessionStorage.getItem('nospl'); sessionStorage.removeItem('nospl'); } catch (e) { }
+  const hero = $('#hero'), cv = el.querySelector('canvas'), cat = !skip && !calm() && octo(cv); if (!cat) return el.remove();
+  el.style.animation = 'none'; el.classList.add('on'); cat.mood('happy'); room?.pause(true); const T = [setTimeout(() => cat.mood('wave'), 900), setTimeout(() => out(), 2000)]; let gone = false;
+  const end = () => { hero.style.visibility = ''; if (tab === 'office') { room?.pause(false); room?.officer?.like(cat); } cat.paused = true; el.remove(); };
+  const out = () => {
+    if (gone) return; gone = true; T.forEach(clearTimeout); removeEventListener('keydown', out); el.classList.add('out'); cv.style.animation = 'none'; if (tab === 'office') speak(true);
+    const a = cv.getBoundingClientRect(), b = hero.getBoundingClientRect(), fly = tab === 'office' && b.width > 40, o = { duration: 560, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }; let x = innerWidth / 2, y = innerHeight / 2;
+    if (fly) { const za = Math.min(a.width / 400, a.height / 540), zb = Math.min(b.width / 400, b.height / 540), ox = a.width / 2, oy = a.height - 268 * za; x = b.left + b.width / 2; y = b.bottom - 268 * zb; hero.style.visibility = 'hidden'; cv.style.transformOrigin = `${ox}px ${oy}px`; cv.animate([{ transform: 'none' }, { transform: `translate(${x - a.left - ox}px,${y - a.top - oy}px) scale(${zb / za})` }], o); } else cv.animate([{ transform: 'none' }, { transform: 'scale(0)' }], o);
+    el.querySelector('.sb').animate([{ clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], o); el.style.pointerEvents = 'none'; setTimeout(end, 570);
+  };
+  el.addEventListener('pointerdown', out); addEventListener('keydown', out);
+};
+const boot = d => { mount(); go(d?.tab || location.hash.slice(1) || 'office'); if (d?.S) start({ q: [] }, d.S); intro(d); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ tab, S: S && S.kind !== 'bolt' ? S : null }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 const use = n => { try { return window.claude?.use ? window.claude.use(n) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };

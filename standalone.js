@@ -13,7 +13,7 @@
     const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw new Error('copy'); } } });
   if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
     const sw = navigator.serviceWorker; let had = !!sw.controller, due = false;
-    const fresh = () => { if (due && document.getElementById('play')?.hidden !== false) { due = false; location.reload(); } };
+    const fresh = () => { if (due && document.getElementById('play')?.hidden !== false) { due = false; try { sessionStorage.setItem('nospl', 1); } catch (e) { } location.reload(); } };
     sw.addEventListener('controllerchange', () => { if (had) { due = true; fresh(); setInterval(fresh, 2000); } had = true; });
     addEventListener('load', () => sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => { }); })).catch(() => { }));
   }
