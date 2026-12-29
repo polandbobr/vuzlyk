@@ -188,26 +188,11 @@ window.Models = (() => {
     const ph = name.length * 1.7;
     const vw = reg(cv, { lazy, dist: lazy ? 5.6 : 6.6, scene: L.scene, tick(t) { if (lazy) t = vw.hov ? t * 2 : .6; L.g.rotation.y = -.35 + Math.sin(t * .8 + ph) * .3; L.g.rotation.x = .08; L.g.position.y = Math.sin(t * 1.4 + ph) * .06; L.g.userData.tick?.(t); } });
   };
-  const octos = [];
-  // Портрет персонажа: поки скульптура вантажиться, команди чекають у черзі
-  // Сцена одна на кожен ракурс, щоб не плодити скелети й карти тіней з кожним запитанням
-  const pool = {}, octo = (cv, o = {}) => {
-    const dist = o.dist || 8.4, S = pool[dist] ||= (() => {
-      const s = new T.Scene(), g = new T.Group(); s.environment = env2; s.add(g); g.scale.setScalar(.78); g.position.y = .37; s.add(new T.HemisphereLight(0xbcd4ff, 0x1a2340, .5));
-      const k = new T.DirectionalLight(0xffe8d2, 2.0); k.position.set(-2, 2.4, 5); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -2, right: 2, top: 2.2, bottom: -2.4 }); k.shadow.bias = -.0005; k.shadow.normalBias = .008; s.add(k); const r = new T.DirectionalLight(0x4f9dff, 2.6); r.position.set(3, 2, -3); s.add(r);
-      return { s, g, a: null };
-    })(), base = dist < 5 ? 'rest' : 'idle'; let wear = o.wear || 'none', color = o.color, mood = base;
-    const put = () => { S.a.base(base); S.a.dress(wear, color); S.a.mood(mood); }; if (S.a) put();
-    const api = { cv, look: { x: 0, y: 0 }, dress(w, c) { wear = w; color = c || color; S.a?.dress(w, color); }, mood(m) { mood = m === 'idle' ? base : m; S.a?.mood(mood); }, get state() { return S.a?.state; } };
-    reg(cv, { scene: S.s, tone: 1, dist, cy: o.cy ?? .02, tick(t, dt) { if (!S.a && window.makeOfficer) { S.a = window.makeOfficer({ notab: dist < 5 }); S.a.fur(dist < 5 ? 26 : 20); S.g.add(S.a.root); put(); } if (S.a) { S.a.look.x = api.look.x * .8; S.a.look.y = api.look.y * .5; S.a.tick(t, dt); } } });
-    octos.push(api); return api;
-  };
-  addEventListener('pointermove', e => octos.forEach(a => { const r = a.cv.getBoundingClientRect(); if (!r.width) return; a.look.x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 400)); a.look.y = Math.max(-1, Math.min(1, -(e.clientY - r.top - r.height / 2) / 400)); }), { passive: true });
   let last = 0;
   const frame = now => {
     requestAnimationFrame(frame); if (now - last < 30 || document.hidden) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
-    for (const [cv, v] of views) { if (!cv.isConnected) { io.unobserve(cv); views.delete(cv); const i = octos.findIndex(a => a.cv === cv); if (i >= 0) octos.splice(i, 1); continue; } if (v.on && (v.lazy ? v.hov || v.dirty : !still || v.dirty)) { draw(v, still ? 1 : now / 1000, still ? 1 : dt); v.dirty = false; } }
+    for (const [cv, v] of views) { if (!cv.isConnected) { io.unobserve(cv); views.delete(cv); continue; } if (v.on && (v.lazy ? v.hov || v.dirty : !still || v.dirty)) { draw(v, still ? 1 : now / 1000, still ? 1 : dt); v.dirty = false; } }
   };
   if (!window.__still) requestAnimationFrame(frame);
-  return { hov(cv, h) { const v = views.get(cv); if (v) { v.hov = h && !still; v.dirty = true; } }, model, octo, names: Object.keys(M), renderAll(t = 1) { for (const v of views.values()) draw(v, t, 1); } };
+  return { hov(cv, h) { const v = views.get(cv); if (v) { v.hov = h && !still; v.dirty = true; } }, model, names: Object.keys(M), renderAll(t = 1) { for (const v of views.values()) draw(v, t, 1); } };
 })();
