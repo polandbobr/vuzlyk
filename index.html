@@ -27,7 +27,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12;font-weight:900;text-wrap:balance;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Заставка: те саме небо, що й на головній, тому перехід непомітний */
 #spl{position:fixed;inset:0;z-index:99;overflow:hidden;cursor:pointer;animation:splfix 0s 6s forwards}@keyframes splfix{to{visibility:hidden}}
-#spl .sb{position:absolute;inset:0;background:linear-gradient(#2450b8,#5fa4ff);transition:opacity .4s}#spl .sb svg{position:absolute;inset:0;width:100%;height:100%}#spl.on .sb svg{animation:splsky .7s cubic-bezier(.2,.9,.3,1) backwards}@keyframes splsky{0%{transform:translateY(26%)}}
+#spl .sb{position:absolute;inset:0;background:linear-gradient(#2450b8,#5fa4ff);transition:opacity .4s}#spl .sb svg{position:absolute;inset:0;width:100%;height:100%}#spl.on .sb .cl1,#spl.on .sb .cl2{animation:splsky .75s cubic-bezier(.2,.9,.3,1) backwards}#spl.on .sb .cl2{animation-delay:.08s}@keyframes splsky{0%{transform:translateY(190px)}}
 #spl .sc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}
 #spl canvas{width:min(84vw,400px,58vh);aspect-ratio:480/540;visibility:hidden}#spl.on canvas{visibility:visible;animation:splcat .72s both}
 @keyframes splcat{0%{transform:translateY(80vh) scale(.92,1.12)}48%{transform:translateY(-30px) scale(.95,1.07);animation-timing-function:ease-in}70%{transform:translateY(0) scale(1.09,.89)}86%{transform:translateY(-6px) scale(.98,1.03)}100%{transform:none}}
